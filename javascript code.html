@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Student Ranking System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fc;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        .form-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            background: #3498db;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #3498db;
+            color: white;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        .rank1 {
+            background: gold;
+            font-weight: bold;
+        }
+
+        .rank2 {
+            background: silver;
+            font-weight: bold;
+        }
+
+        .rank3 {
+            background: #cd7f32;
+            color: white;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Student Ranking System</h1>
+
+    <!-- Input Form -->
+    <div class="form-group">
+        <input type="text" id="studentName" placeholder="Enter Student Name">
+        <input type="number" id="studentMarks" placeholder="Enter Marks">
+        <button onclick="addStudent()">Add Student</button>
+    </div>
+
+    <!-- Student Table -->
+    <table>
+        <thead>
+            <tr>
+                <th>Rank</th>
+                <th>Name</th>
+                <th>Marks</th>
+            </tr>
+        </thead>
+        <tbody id="studentTable">
+        </tbody>
+    </table>
+
+</div>
+
+<script>
+    // Array to store students
+    let students = [];
+
+    // Function to add student
+    function addStudent() {
+
+        // Get input values
+        const name = document.getElementById("studentName").value;
+        const marks = parseInt(document.getElementById("studentMarks").value);
+
+        // Validation
+        if(name === "" || isNaN(marks)) {
+            alert("Please enter valid student details.");
+            return;
+        }
+
+        // Add student object into array
+        students.push({
+            name: name,
+            marks: marks
+        });
+
+        // Sort students by marks descending
+        students.sort((a, b) => b.marks - a.marks);
+
+        // Display updated table
+        displayStudents();
+
+        // Clear inputs
+        document.getElementById("studentName").value = "";
+        document.getElementById("studentMarks").value = "";
+    }
+
+    // Function to display students
+    function displayStudents() {
+
+        const table = document.getElementById("studentTable");
+
+        // Clear old table data
+        table.innerHTML = "";
+
+        // Loop through students array
+        students.forEach((student, index) => {
+
+            // Create row
+            let row = `
+                <tr class="${getRankClass(index + 1)}">
+                    <td>${index + 1}</td>
+                    <td>${student.name}</td>
+                    <td>${student.marks}</td>
+                </tr>
+            `;
+
+            // Add row to table
+            table.innerHTML += row;
+        });
+    }
+
+    // Function for top 3 rank colors
+    function getRankClass(rank) {
+
+        if(rank === 1) {
+            return "rank1";
+        }
+
+        else if(rank === 2) {
+            return "rank2";
+        }
+
+        else if(rank === 3) {
+            return "rank3";
+        }
+
+        else {
+            return "";
+        }
+    }
+</script>
+
+</body>
+</html>

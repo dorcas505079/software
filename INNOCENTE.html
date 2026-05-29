@@ -1,0 +1,242 @@
+html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Ranking Dashboard</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            margin: 0;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 2rem;
+        }
+
+        /* Form Styling */
+        .input-card {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        /* Table Dashboard Styling */
+        .table-card {
+            background: var(--surface);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background-color: #f1f5f9;
+            font-weight: 700;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Rank Badge Highlights */
+        .rank-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .rank-1 { background-color: #fef08a; color: #854d0e; } /* Gold */
+        .rank-2 { background-color: #e2e8f0; color: #475569; } /* Silver */
+        .rank-3 { background-color: #ffedd5; color: #9a3412; } /* Bronze */
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🏆 Student Ranking System</h1>
+
+    <!-- Input Form to Add Students -->
+    <div class="input-card">
+        <div class="form-group">
+            <label for="studentName">Student Name</label>
+            <input type="text" id="studentName" placeholder="e.g. John Doe" required>
+        </div>
+        <div class="form-group">
+            <label for="studentScore">Score Obtained (Out of 100)</label>
+            <input type="number" id="studentScore" min="0" max="100" placeholder="e.g. 92" required>
+        </div>
+        <button onclick="addStudent()">Add & Rank</button>
+    </div>
+
+    <!-- Live Leaderboard Table -->
+    <div class="table-card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Name</th>
+                    <th>Score (%)</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="rankingTableBody">
+                <!-- JavaScript will inject ranked student rows here dynamically -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // In-memory data store for student objects
+    let studentsList = [
+        { name: "Alice Smith", score: 95 },
+        { name: "Bob Jones", score: 88 },
+        { name: "Charlie Brown", score: 95 } // Duplicate score to demonstrate tie handling
+    ];
+
+    // Core function to process data, calculate ranks, and render HTML output
+    function renderRankings() {
+        const tableBody = document.getElementById('rankingTableBody');
+        tableBody.innerHTML = ''; // Clear existing DOM table rows
+
+        // 1. Sort students by score in descending order
+        studentsList.sort((a, b) => b.score - a.score);
+
+        // 2. Loop through sorted data and compute dynamic rank numbers
+        let currentRank = 1;
+        
+        studentsList.forEach((student, index) => {
+            // Dense ranking math adjustment for handling identical scores
+            if (index > 0 && student.score < studentsList[index - 1].score) {
+                currentRank = index + 1;
+            }
+
+            // Assign CSS classes based on rank placement for visual anchors
+            let rankClass = '';
+            if (currentRank === 1) rankClass = 'rank-1';
+            else if (currentRank === 2) rankClass = 'rank-2';
+            else if (currentRank === 3) rankClass = 'rank-3';
+
+            // Determine pass/fail status
+            const status = student.score >= 50 ? "🟢 Pass" : "🔴 Fail";
+
+            // 3. Inject computed HTML strings directly into the DOM
+            const rowHTML = `
+                <tr>
+                    <td><span class="rank-badge ${rankClass}">#${currentRank}</span></td>
+                    <td><strong>${escapeHtml(student.name)}</strong></td>
+                    <td>${student.score}%</td>
+                    <td>${status}</td>
+                </tr>
+            `;
+            tableBody.innerHTML += rowHTML;
+        });
+    }
+
+    // Capture form values, validate data inputs, and push into array
+    function addStudent() {
+        const nameInput = document.getElementById('studentName');
+        const scoreInput = document.getElementById('studentScore');
+        
+        const name = nameInput.value.trim();
+        const score = parseInt(scoreInput.value);
+
+        if (!name || isNaN(score) || score < 0 || score > 100) {
+            alert('Please enter a valid student name and a score between 0 and 100.');
+            return;
+        }
+
+        // Add verified item to collection
+        studentsList.push({ name: name, score: score });
+        
+        // Refresh UI View
+        renderRankings();
+
+        // Clear input form fields for next entry
+        nameInput.value = '';
+        scoreInput.value = '';
+    }
+
+    // Helper utility function to sanitize text input strings against basic XSS vectors
+    function escapeHtml(str) {
+        return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    // Initial render invocation when the DOM window boots up
+    window.onload = renderRankings;
+</script>
+
+</body>
+</html>

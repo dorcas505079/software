@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Ranking System</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 20px;
+    }
+
+    .container {
+      width: 80%;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0px 0px 10px gray;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    input {
+      padding: 10px;
+      margin: 5px;
+      width: 30%;
+    }
+
+    button {
+      padding: 10px 15px;
+      background: blue;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    button:hover {
+      background: darkblue;
+    }
+
+    table {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: collapse;
+    }
+
+    table, th, td {
+      border: 1px solid #ccc;
+    }
+
+    th {
+      background: #007bff;
+      color: white;
+      padding: 10px;
+    }
+
+    td {
+      padding: 10px;
+      text-align: center;
+    }
+
+    .rank1 {
+      background: gold;
+      font-weight: bold;
+    }
+
+    .rank2 {
+      background: silver;
+      font-weight: bold;
+    }
+
+    .rank3 {
+      background: #cd7f32;
+      color: white;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>Student Ranking System</h1>
+
+  <!-- Input Section -->
+  <input type="text" id="name" placeholder="Enter Student Name">
+  <input type="number" id="marks" placeholder="Enter Marks">
+  <button onclick="addStudent()">Add Student</button>
+
+  <!-- Table -->
+  <table>
+    <thead>
+      <tr>
+        <th>Rank</th>
+        <th>Student Name</th>
+        <th>Marks</th>
+      </tr>
+    </thead>
+
+    <tbody id="studentTable">
+
+    </tbody>
+  </table>
+
+</div>
+
+<script>
+
+  // Store students
+  let students = [];
+
+  // Add student function
+  function addStudent() {
+
+    let name = document.getElementById("name").value;
+    let marks = document.getElementById("marks").value;
+
+    // Validation
+    if(name === "" || marks === "") {
+      alert("Please enter all details");
+      return;
+    }
+
+    // Add student object
+    students.push({
+      name: name,
+      marks: parseInt(marks)
+    });
+
+    // Sort by marks descending
+    students.sort((a, b) => b.marks - a.marks);
+
+    // Display students
+    displayStudents();
+
+    // Clear inputs
+    document.getElementById("name").value = "";
+    document.getElementById("marks").value = "";
+  }
+
+  // Display students
+  function displayStudents() {
+
+    let table = document.getElementById("studentTable");
+
+    table.innerHTML = "";
+
+    students.forEach((student, index) => {
+
+      let className = "";
+
+      if(index === 0) {
+        className = "rank1";
+      }
+      else if(index === 1) {
+        className = "rank2";
+      }
+      else if(index === 2) {
+        className = "rank3";
+      }
+
+      table.innerHTML += `
+        <tr class="${className}">
+          <td>${index + 1}</td>
+          <td>${student.name}</td>
+          <td>${student.marks}</td>
+        </tr>
+      `;
+    });
+  }
+
+</script>
+
+</body>
+</html>
